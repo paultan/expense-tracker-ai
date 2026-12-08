@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Plus, Sparkles } from 'lucide-react';
+import { Link2, Plus, Sparkles } from 'lucide-react';
 import { useExpenses } from '@/context/ExpensesContext';
 import { useExpenseActions } from '@/context/ExpenseActionsContext';
 import { useToast } from '@/context/ToastContext';
@@ -14,11 +14,13 @@ import { CategoryBreakdown, type Period } from '@/components/dashboard/CategoryB
 import { RecentExpenses } from '@/components/dashboard/RecentExpenses';
 import { EmptyState, ErrorBanner, PageSkeleton } from '@/components/ui/Feedback';
 import { btn } from '@/components/ui/styles';
+import { useCloudDialogs } from '@/components/cloud/CloudDialogs';
 
 export default function DashboardPage() {
   const { expenses, isLoaded, loadError, addMany, clearAll } = useExpenses();
   const { openAdd } = useExpenseActions();
   const { toast } = useToast();
+  const { open } = useCloudDialogs();
   const [period, setPeriod] = useState<Period>('month');
 
   const summary = useMemo(() => summarize(expenses), [expenses]);
@@ -50,6 +52,14 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
           <p className="text-sm text-slate-500">Your spending overview for {formatMonthLabel(monthKey(todayKey()), 'long')}</p>
         </div>
+        {expenses.length > 0 && (
+          <button
+            onClick={() => open({ type: 'compose', templateId: 'monthly-summary', destination: 'link' })}
+            className={`${btn.base} ${btn.secondary} mt-3 self-start sm:mt-0 sm:self-auto`}
+          >
+            <Link2 className="h-4 w-4" aria-hidden /> Share this month
+          </button>
+        )}
       </div>
 
       {loadError && (

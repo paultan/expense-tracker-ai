@@ -1,7 +1,7 @@
 import type { Expense } from '@/types/expense';
 import { todayKey } from './format';
 
-function escapeCsv(value: string): string {
+export function escapeCsv(value: string): string {
   // Neutralise spreadsheet formula injection, then quote if needed.
   let v = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   if (/[",\n\r]/.test(v)) v = `"${v.replace(/"/g, '""')}"`;

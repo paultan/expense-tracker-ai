@@ -2,13 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, ListOrdered, Plus, Wallet } from 'lucide-react';
+import { CloudUpload, LayoutDashboard, ListOrdered, Plus, Wallet } from 'lucide-react';
 import { useExpenseActions } from '@/context/ExpenseActionsContext';
 import { btn } from './ui/styles';
+import { SyncStatus } from './cloud/SyncStatus';
 
 const LINKS = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/expenses', label: 'Expenses', icon: ListOrdered },
+  { href: '/exports', label: 'Export & share', icon: CloudUpload },
 ];
 
 export function Navbar() {
@@ -39,13 +41,17 @@ export function Navbar() {
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden />
-                  {label}
+                  <span className={href === '/' ? '' : 'hidden sm:inline'}>{label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          <button onClick={openAdd} className={`${btn.base} ${btn.primary} ml-auto hidden sm:inline-flex`}>
+          <div className="ml-auto">
+            <SyncStatus />
+          </div>
+
+          <button onClick={openAdd} className={`${btn.base} ${btn.primary} hidden sm:inline-flex`}>
             <Plus className="h-4 w-4" aria-hidden />
             Add expense
           </button>

@@ -3,17 +3,24 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
+const SIZES = { sm: 'sm:max-w-sm', md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', xl: 'sm:max-w-5xl' } as const;
+
 interface ModalProps {
   open: boolean;
   onClose: () => void;
   title: string;
   description?: string;
   children: ReactNode;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
 export function Modal({ open, onClose, title, description, children, size = 'md' }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // Latest onClose without re-running the effect, which would steal focus on every render.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -27,7 +34,7 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
     (panel?.querySelector<HTMLElement>('[data-autofocus]') ?? focusable()[0])?.focus();
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
       if (e.key === 'Tab') {
         const items = focusable();
         if (!items.length) return;
@@ -50,7 +57,7 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
       document.body.style.overflow = overflow;
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -62,9 +69,7 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative max-h-[92vh] w-full animate-slide-up overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:rounded-2xl ${
-          size === 'sm' ? 'sm:max-w-sm' : 'sm:max-w-lg'
-        }`}
+        className={`relative max-h-[92vh] w-full animate-slide-up overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:rounded-2xl ${SIZES[size]}`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
           <div>
