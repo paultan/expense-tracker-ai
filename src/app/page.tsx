@@ -1,13 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Plus, Sparkles } from 'lucide-react';
+import { Download, Plus, Sparkles } from 'lucide-react';
 import { useExpenses } from '@/context/ExpensesContext';
 import { useExpenseActions } from '@/context/ExpenseActionsContext';
 import { useToast } from '@/context/ToastContext';
 import { summarize, totalsByCategory, totalsByMonth } from '@/lib/analytics';
 import { formatMonthLabel, monthKey, todayKey } from '@/lib/format';
 import { generateSampleExpenses } from '@/lib/sampleData';
+import { downloadCsv } from '@/lib/csv';
 import { SummaryCards } from '@/components/dashboard/SummaryCards';
 import { MonthlyChart } from '@/components/dashboard/MonthlyChart';
 import { CategoryBreakdown, type Period } from '@/components/dashboard/CategoryBreakdown';
@@ -41,6 +42,17 @@ export default function DashboardPage() {
     }
   };
 
+  const exportData = () => {
+    try {
+      const sorted = [...expenses].sort((a, b) => b.date.localeCompare(a.date));
+      downloadCsv(sorted);
+      toast(`Exported ${sorted.length} ${sorted.length === 1 ? 'expense' : 'expenses'} to CSV`);
+    } catch (e) {
+      console.error(e);
+      toast('Export failed. Please try again.', { kind: 'error' });
+    }
+  };
+
   if (!isLoaded) return <PageSkeleton />;
 
   return (
@@ -50,6 +62,9 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
           <p className="text-sm text-slate-500">Your spending overview for {formatMonthLabel(monthKey(todayKey()), 'long')}</p>
         </div>
+        <button onClick={exportData} disabled={expenses.length === 0} className={`${btn.base} ${btn.secondary}`}>
+          <Download className="h-4 w-4" aria-hidden /> Export Data
+        </button>
       </div>
 
       {loadError && (
